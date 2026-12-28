@@ -5,10 +5,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-def get_groq_client():
-    return Groq(api_key=os.getenv("GROQ_API_KEY"))
+AI_OFF = "The AI is not available right now. Everything else in this app still works."
 
-def get_ai_response(prompt, model="llama-3.3-70b-versatile"):
+def get_groq_client():
+    return Groq(api_key=os.getenv("GROQ_API_KEY") or "missing")  # without a key the page still opens
+
+def get_ai_response(prompt, model="openai/gpt-oss-120b"):
     client = get_groq_client()
     try:
         response = client.chat.completions.create(
@@ -16,8 +18,8 @@ def get_ai_response(prompt, model="llama-3.3-70b-versatile"):
             model=model
         )
         return response.choices[0].message.content
-    except Exception as e:
-        return f"Error: {str(e)}"
+    except Exception:
+        return AI_OFF
 
 def process_voice_input(audio_data, model="whisper-large-v3-turbo"):
     client = get_groq_client()
@@ -28,8 +30,8 @@ def process_voice_input(audio_data, model="whisper-large-v3-turbo"):
             model=model
         )
         return response.text
-    except Exception as e:
-        return f"Error processing audio: {str(e)}"
+    except Exception:
+        return AI_OFF
 
 # utils/constants.py
 PREGNANCY_WEEKS = {

@@ -11,7 +11,8 @@ from pydub import AudioSegment
 from pydub.playback import play
 
 # Initialize Groq client
-client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+AI_OFF = "The AI is not available right now. Everything else in this app still works."
+client = Groq(api_key=os.environ.get("GROQ_API_KEY") or "missing")  # without a key the page still opens
 
 def record_audio(duration=10):
     """Simulate recording audio with a placeholder silent audio segment."""
@@ -47,12 +48,12 @@ def get_ai_response(text, context=""):
         
         chat_completion = client.chat.completions.create(
             messages=[{"role": "user", "content": prompt}],
-            model="llama-3.3-70b-versatile",
-            max_tokens=50  # Keep responses shorter
+            model="openai/gpt-oss-120b",
+            max_tokens=600  # Keep responses shorter
         )
         return chat_completion.choices[0].message.content
-    except Exception as e:
-        return f"Sorry, I couldn't process that. {str(e)}"
+    except Exception:
+        return AI_OFF
 
 def text_to_speech(text):
     """Convert text to speech with optimized settings."""
@@ -61,8 +62,8 @@ def text_to_speech(text):
         tts = gTTS(text, lang='en', slow=False)
         tts.save(temp_audio.name)
         return temp_audio.name
-    except Exception as e:
-        return f"Error with speech: {str(e)}"
+    except Exception:
+        return None  # the answer is still shown as text
 
 def voice_assistant_page():
     st.title("💬 Voice Chat Assistant")
@@ -110,14 +111,16 @@ def voice_assistant_page():
                     ])
                     
                     # Play response
-                    st.audio(audio_file_path)
+                    if audio_file_path:
+                        st.audio(audio_file_path)
                     
                     # Clean up temporary files
                     os.unlink(temp_wav_path)
-                    os.unlink(audio_file_path)
+                    if audio_file_path:
+                        os.unlink(audio_file_path)
                     
             except Exception as e:
-                st.error(f"Error processing audio: {str(e)}")
+                st.info(AI_OFF)
                 if os.path.exists(temp_wav_path):
                     os.unlink(temp_wav_path)
     
@@ -143,8 +146,9 @@ def voice_assistant_page():
                     {"role": "assistant", "content": response}
                 ])
                 
-                st.audio(audio_file_path)
-                os.unlink(audio_file_path)
+                if audio_file_path:
+                    st.audio(audio_file_path)
+                    os.unlink(audio_file_path)
     
     # Display conversation in chat-like format
     with chat_container:
