@@ -1,4 +1,5 @@
 import streamlit as st
+from pathlib import Path
 import os
 from datetime import datetime
 
@@ -14,7 +15,7 @@ def main():
     # Sidebar
     with st.sidebar:
         # Use the raw URL of the image hosted on GitHub
-        st.image("https://raw.githubusercontent.com/devtayyabsajjad/My_Baby/main/images/MY%20BABY.png", caption="My Baby")
+        st.image(str(Path(__file__).parent / "images" / "MY BABY.png"), caption="My Baby")
         st.markdown("---")
         selected = st.selectbox(
             "Navigate to",
